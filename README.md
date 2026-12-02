@@ -4,7 +4,7 @@ A classic terminal game where the computer picks a secret number and you try to 
 
 ## How it works
 
-Run the game and pick a difficulty. Easy gives you a range of 1 to 50 with ten guesses. Medium is 1 to 100 with eight guesses. Hard is 1 to 500, also with ten guesses since the wider range needs a bit more room to work with. After every guess you are told whether to go higher or lower, and how close you are: very close, close, or far. Your best score for each difficulty is saved, so every win tries to beat your fewest guesses, and when a game ends you can play again right away.
+Run the game and pick a difficulty. Easy gives you a range of 1 to 50 with ten guesses. Medium is 1 to 100 with eight guesses. Hard is 1 to 500, also with ten guesses since the wider range needs a bit more room to work with. After every guess you are told whether to go higher or lower, and how close you are: very close, close, or far. Your best score for each difficulty is saved, so every win tries to beat your fewest guesses, and when a game ends you can play again right away. You can also flip the game around with --reverse: you pick the number and the computer guesses it with binary search. Run python main.py --scores any time to see your saved best scores.
 
 ## Getting started
 
@@ -30,6 +30,19 @@ For a reproducible game, pass a seed. The same seed always picks the same target
 python main.py --seed 7
 ```
 
+Set how many guesses you get with --attempts, or print your saved best scores without starting a game.
+
+```
+python main.py --attempts 3
+python main.py --scores
+```
+
+Flip the game around so the computer guesses your number.
+
+```
+python main.py --reverse
+```
+
 ## Project layout
 
 The game logic lives in game.py on its own, completely separate from anything that reads keyboard input or prints to the screen. That part just answers questions like "is this guess correct" or "what number should the game pick this round." All of the actual back and forth with the player happens in main.py instead. Keeping those two apart means the logic can be tested on its own without ever needing to simulate someone typing at their keyboard. 
@@ -42,6 +55,7 @@ number-guessing-game
         test_game.py
         test_main.py
         test_best_scores.py
+    CHANGELOG.md
     .gitignore
 ```
 
@@ -53,7 +67,7 @@ best_scores.json is created the first time you win a game and is ignored by git,
 python -m unittest discover tests
 ```
 
-Forty tests cover the guessing logic itself, the closeness hints, the best score storage, the input prompts and their retries, the play again loop, seeded games, and clean exits when the player leaves mid-game with Ctrl+C or Ctrl+D.
+Sixty-one tests cover the guessing logic itself, the closeness hints, the best score storage, the input prompts and their retries, the play again loop, seeded games, clean exits when the player leaves mid-game with Ctrl+C or Ctrl+D, the --attempts, --scores, and --reverse options, and the computer guessing with binary search.
 
 ## What I learned building this
 
@@ -61,7 +75,7 @@ This was a good reminder that not every project needs to be complicated to be wo
 
 ## What could be added later
 
-A mode where the player picks the number and the computer guesses instead, using a proper binary search. Maybe a simple graphical version down the line.
+Maybe a simple graphical version down the line.
 
 ## About
 
