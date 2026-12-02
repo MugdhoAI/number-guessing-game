@@ -15,7 +15,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from main import ask_play_again, get_valid_guess, load_best_scores, main, play, record_best_score
+from main import ask_play_again, get_valid_guess, load_best_scores, main, play, play_reverse, record_best_score
 
 
 class TestAskPlayAgain(unittest.TestCase):
@@ -177,6 +177,41 @@ class TestShowBestScores(unittest.TestCase):
                 redirect_stdout(io.StringIO()) as out:
             main()
         self.assertIn("No best scores yet.", out.getvalue())
+
+
+class TestReverseMode(unittest.TestCase):
+
+    def run_reverse(self, answers, difficulty="easy"):
+        with mock.patch("builtins.input", side_effect=answers), \
+                redirect_stdout(io.StringIO()) as out:
+            play_reverse(difficulty)
+        return out.getvalue()
+
+    def test_first_guess_win(self):
+        output = self.run_reverse(["c"])
+        self.assertIn("Got it in 1 guess(es)! Your number was 25.", output)
+
+    def test_binary_search_finds_the_number(self):
+        # Number 42: 25 higher, 38 higher, 44 lower, 41 higher, 42 correct.
+        output = self.run_reverse(["h", "h", "l", "h", "c"])
+        self.assertIn("Got it in 5 guess(es)! Your number was 42.", output)
+
+    def test_contradictory_answers_end_the_game(self):
+        # Saying higher every time runs out of numbers at 50.
+        output = self.run_reverse(["h", "h", "h", "h", "h", "h"])
+        self.assertIn("contradict each other", output)
+
+    def test_invalid_answer_is_asked_again(self):
+        output = self.run_reverse(["maybe", "c"])
+        self.assertIn("Please answer higher, lower, or correct", output)
+        self.assertIn("Got it in 1 guess(es)!", output)
+
+    def test_reverse_flag_plays_a_reverse_game(self):
+        with mock.patch("sys.argv", ["main.py", "--difficulty", "easy", "--reverse"]), \
+                mock.patch("builtins.input", side_effect=["c", "n"]), \
+                redirect_stdout(io.StringIO()) as out:
+            main()
+        self.assertIn("Got it in 1 guess(es)!", out.getvalue())
 
 
 class TestGetValidGuess(unittest.TestCase):

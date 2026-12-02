@@ -12,6 +12,7 @@ Usage:
     python main.py --seed 7
     python main.py --attempts 3
     python main.py --scores
+    python main.py --reverse
 """
 
 import argparse
@@ -20,7 +21,7 @@ import random
 import sys
 from pathlib import Path
 
-from game import generate_target, check_guess, closeness, max_attempts_for, DIFFICULTY_RANGES
+from game import generate_target, check_guess, closeness, max_attempts_for, DIFFICULTY_RANGES, narrow_range, next_computer_guess
 
 
 SCORES_FILE = Path(__file__).with_name("best_scores.json")
@@ -166,6 +167,50 @@ def play(difficulty: str, scores_file=None, attempts=None) -> None:
     print(f"\nOut of attempts. The number was {target}. Better luck next time!")
 
 
+def get_hint_answer(guess: int) -> str:
+    """
+    Ask the player whether the computer's guess is too high, too low,
+    or correct. Accepts "h", "l", "c" and the full words.
+    """
+    while True:
+        answer = input(f"Is {guess} higher, lower, or correct? (h/l/c): ").strip().lower()
+        if answer in ("h", "higher"):
+            return "higher"
+        if answer in ("l", "lower"):
+            return "lower"
+        if answer in ("c", "correct"):
+            return "correct"
+        print("Please answer higher, lower, or correct (h/l/c).")
+
+
+def play_reverse(difficulty: str) -> None:
+    """Run one reverse game: the computer guesses the player's number."""
+    low, high = DIFFICULTY_RANGES[difficulty]
+    attempts_allowed = max_attempts_for(difficulty)
+
+    print(f"\nThink of a number between {low} and {high}.")
+    print(f"I will guess it within {attempts_allowed} tries. After each guess, tell me")
+    print("whether your number is higher, lower, or correct.")
+
+    for attempt_number in range(1, attempts_allowed + 1):
+        guess = next_computer_guess(low, high)
+        print(f"\nGuess {attempt_number}: is it {guess}?")
+        hint = get_hint_answer(guess)
+
+        if hint == "correct":
+            print(f"Got it in {attempt_number} guess(es)! Your number was {guess}.")
+            return
+
+        try:
+            low, high = narrow_range(low, high, guess, hint)
+        except ValueError:
+            print("Those answers contradict each other, so no number is left.")
+            print("Start a new round and I will try again.")
+            return
+
+    print("\nI ran out of attempts. Your number wins this time!")
+
+
 def ask_play_again() -> bool:
     """Ask the player whether to start another round."""
     while True:
@@ -197,6 +242,10 @@ def main() -> None:
         "--scores", action="store_true",
         help="Print the saved best scores and exit, without starting a game."
     )
+    parser.add_argument(
+        "--reverse", action="store_true",
+        help="Reverse mode: you pick a number and the computer guesses it."
+    )
     args = parser.parse_args()
 
     if args.attempts is not None and args.attempts <= 0:
@@ -211,7 +260,10 @@ def main() -> None:
 
     try:
         while True:
-            play(args.difficulty, attempts=args.attempts)
+            if args.reverse:
+                play_reverse(args.difficulty)
+            else:
+                play(args.difficulty, attempts=args.attempts)
             if not ask_play_again():
                 break
     except (KeyboardInterrupt, EOFError):
