@@ -11,6 +11,7 @@ Usage:
     python main.py --difficulty hard
     python main.py --seed 7
     python main.py --attempts 3
+    python main.py --scores
 """
 
 import argparse
@@ -79,6 +80,20 @@ def record_best_score(difficulty: str, attempts: int, scores_file=SCORES_FILE):
     scores[difficulty] = attempts
     save_best_scores(scores, scores_file)
     return attempts, True
+
+
+def show_best_scores(scores_file=None) -> None:
+    """Print the saved best scores, one line per difficulty."""
+    if scores_file is None:
+        scores_file = SCORES_FILE
+    scores = load_best_scores(scores_file)
+    if not scores:
+        print("No best scores yet. Win a game to set one.")
+        return
+    print("Best scores:")
+    for difficulty in DIFFICULTY_RANGES:
+        if difficulty in scores:
+            print(f"  {difficulty}: {scores[difficulty]} attempt(s)")
 
 
 def get_valid_guess(low: int, high: int) -> int:
@@ -174,10 +189,18 @@ def main() -> None:
         "--attempts", type=int, default=None,
         help="How many guesses the player gets, overriding the default for the difficulty."
     )
+    parser.add_argument(
+        "--scores", action="store_true",
+        help="Print the saved best scores and exit, without starting a game."
+    )
     args = parser.parse_args()
 
     if args.attempts is not None and args.attempts <= 0:
         parser.error("--attempts must be a positive number of guesses.")
+
+    if args.scores:
+        show_best_scores()
+        return
 
     if args.seed is not None:
         random.seed(args.seed)

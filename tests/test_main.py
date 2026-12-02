@@ -149,6 +149,36 @@ class TestAttemptsFlag(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 2)
 
 
+class TestShowBestScores(unittest.TestCase):
+
+    def setUp(self):
+        # Keep played games out of the real best_scores.json.
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.scores_file = Path(self.tmpdir.name) / "best_scores.json"
+        self._patcher = mock.patch("main.SCORES_FILE", self.scores_file)
+        self._patcher.start()
+
+    def tearDown(self):
+        self._patcher.stop()
+        self.tmpdir.cleanup()
+
+    def test_scores_flag_prints_saved_scores(self):
+        record_best_score("easy", 3, self.scores_file)
+        record_best_score("hard", 7, self.scores_file)
+        with mock.patch("sys.argv", ["main.py", "--scores"]), \
+                redirect_stdout(io.StringIO()) as out:
+            main()
+        self.assertIn("Best scores:", out.getvalue())
+        self.assertIn("easy: 3 attempt(s)", out.getvalue())
+        self.assertIn("hard: 7 attempt(s)", out.getvalue())
+
+    def test_scores_flag_reports_when_nothing_is_saved(self):
+        with mock.patch("sys.argv", ["main.py", "--scores"]), \
+                redirect_stdout(io.StringIO()) as out:
+            main()
+        self.assertIn("No best scores yet.", out.getvalue())
+
+
 class TestGetValidGuess(unittest.TestCase):
 
     def run_get_valid_guess(self, answers, low=1, high=100):
