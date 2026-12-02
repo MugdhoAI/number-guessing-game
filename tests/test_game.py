@@ -7,7 +7,7 @@ Run with:
 
 import unittest
 
-from game import generate_target, check_guess, closeness, max_attempts_for, DIFFICULTY_RANGES
+from game import generate_target, check_guess, closeness, max_attempts_for, DIFFICULTY_RANGES, narrow_range, next_computer_guess
 
 
 class TestCloseness(unittest.TestCase):
@@ -80,6 +80,41 @@ class TestMaxAttempts(unittest.TestCase):
         # Catches the case where someone adds a new difficulty to one
         # dict but forgets to add it to the other.
         self.assertEqual(set(DIFFICULTY_RANGES.keys()), set(max_attempts_for.__globals__["MAX_ATTEMPTS_BY_DIFFICULTY"].keys()))
+
+
+class TestNextComputerGuess(unittest.TestCase):
+
+    def test_picks_the_middle_of_the_range(self):
+        self.assertEqual(next_computer_guess(1, 100), 50)
+        self.assertEqual(next_computer_guess(1, 50), 25)
+
+    def test_single_number_range_guesses_that_number(self):
+        self.assertEqual(next_computer_guess(42, 42), 42)
+
+    def test_empty_range_raises_error(self):
+        with self.assertRaises(ValueError):
+            next_computer_guess(10, 5)
+
+
+class TestNarrowRange(unittest.TestCase):
+
+    def test_higher_moves_the_low_bound_up(self):
+        self.assertEqual(narrow_range(1, 100, 50, "higher"), (51, 100))
+
+    def test_lower_moves_the_high_bound_down(self):
+        self.assertEqual(narrow_range(1, 100, 50, "lower"), (1, 49))
+
+    def test_guess_outside_the_range_raises_error(self):
+        with self.assertRaises(ValueError):
+            narrow_range(1, 100, 150, "higher")
+
+    def test_unknown_hint_raises_error(self):
+        with self.assertRaises(ValueError):
+            narrow_range(1, 100, 50, "correct")
+
+    def test_hint_that_empties_the_range_raises_error(self):
+        with self.assertRaises(ValueError):
+            narrow_range(50, 50, 50, "higher")
 
 
 if __name__ == "__main__":
