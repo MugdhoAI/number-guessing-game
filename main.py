@@ -10,6 +10,7 @@ Usage:
     python main.py
     python main.py --difficulty hard
     python main.py --seed 7
+    python main.py --attempts 3
 """
 
 import argparse
@@ -101,13 +102,18 @@ def get_valid_guess(low: int, high: int) -> int:
         return value
 
 
-def play(difficulty: str, scores_file=None) -> None:
-    """Run one full game at the given difficulty."""
+def play(difficulty: str, scores_file=None, attempts=None) -> None:
+    """
+    Run one full game at the given difficulty.
+
+    Pass attempts to override how many guesses the player gets,
+    instead of the default for the difficulty.
+    """
     if scores_file is None:
         scores_file = SCORES_FILE
     low, high = DIFFICULTY_RANGES[difficulty]
     target = generate_target(difficulty)
-    attempts_allowed = max_attempts_for(difficulty)
+    attempts_allowed = attempts if attempts is not None else max_attempts_for(difficulty)
 
     print(f"\nI'm thinking of a number between {low} and {high}.")
     print(f"You have {attempts_allowed} attempts. Good luck!")
@@ -164,14 +170,21 @@ def main() -> None:
         "--seed", type=int, default=None,
         help="Seed the random number generator, so the same seed always picks the same target. Useful for testing and replaying a game."
     )
+    parser.add_argument(
+        "--attempts", type=int, default=None,
+        help="How many guesses the player gets, overriding the default for the difficulty."
+    )
     args = parser.parse_args()
+
+    if args.attempts is not None and args.attempts <= 0:
+        parser.error("--attempts must be a positive number of guesses.")
 
     if args.seed is not None:
         random.seed(args.seed)
 
     try:
         while True:
-            play(args.difficulty)
+            play(args.difficulty, attempts=args.attempts)
             if not ask_play_again():
                 break
     except (KeyboardInterrupt, EOFError):

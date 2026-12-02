@@ -11,7 +11,7 @@ import io
 import random
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -84,11 +84,11 @@ class TestPlay(unittest.TestCase):
         self._patcher.stop()
         self.tmpdir.cleanup()
 
-    def run_play(self, target, answers, difficulty="medium"):
+    def run_play(self, target, answers, difficulty="medium", attempts=None):
         with mock.patch("main.generate_target", return_value=target), \
                 mock.patch("builtins.input", side_effect=answers), \
                 redirect_stdout(io.StringIO()) as out:
-            play(difficulty)
+            play(difficulty, attempts=attempts)
         return out.getvalue()
 
     def test_winning_game_reports_attempts_and_records_best(self):
@@ -110,6 +110,43 @@ class TestPlay(unittest.TestCase):
         output = self.run_play(42, ["42"])
         self.assertIn("Best score for medium: 2 attempt(s). Try to beat it!", output)
         self.assertIn("New best score for medium: 1 attempt(s).", output)
+
+    def test_attempts_option_limits_the_game(self):
+        output = self.run_play(42, ["1", "2"], difficulty="easy", attempts=2)
+        self.assertIn("Out of attempts. The number was 42.", output)
+
+    def test_attempts_option_allows_a_first_guess_win(self):
+        output = self.run_play(42, ["42"], difficulty="medium", attempts=1)
+        self.assertIn("You got it in 1 attempt(s).", output)
+
+
+class TestAttemptsFlag(unittest.TestCase):
+
+    def setUp(self):
+        # Keep played games out of the real best_scores.json.
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.scores_file = Path(self.tmpdir.name) / "best_scores.json"
+        self._patcher = mock.patch("main.SCORES_FILE", self.scores_file)
+        self._patcher.start()
+
+    def tearDown(self):
+        self._patcher.stop()
+        self.tmpdir.cleanup()
+
+    def test_attempts_flag_reaches_the_game(self):
+        with mock.patch("sys.argv", ["main.py", "--difficulty", "easy", "--attempts", "2"]), \
+                mock.patch("main.generate_target", return_value=42), \
+                mock.patch("builtins.input", side_effect=["1", "2", "n"]), \
+                redirect_stdout(io.StringIO()) as out:
+            main()
+        self.assertIn("Out of attempts. The number was 42.", out.getvalue())
+
+    def test_non_positive_attempts_is_rejected(self):
+        with mock.patch("sys.argv", ["main.py", "--attempts", "0"]), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as ctx:
+                main()
+        self.assertEqual(ctx.exception.code, 2)
 
 
 class TestGetValidGuess(unittest.TestCase):
