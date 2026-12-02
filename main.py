@@ -66,8 +66,12 @@ def record_best_score(difficulty: str, attempts: int, scores_file=SCORES_FILE):
     update and a flag that is True when this game set a new best.
 
     Raises:
-        ValueError: If attempts is not a positive number of guesses.
+        ValueError: If difficulty isn't a recognized option, or
+            attempts is not a positive number of guesses.
     """
+    if difficulty not in DIFFICULTY_RANGES:
+        raise ValueError(f"Unknown difficulty '{difficulty}'. Choose from: {', '.join(DIFFICULTY_RANGES)}")
+
     if not isinstance(attempts, int) or isinstance(attempts, bool) or attempts <= 0:
         raise ValueError(f"Attempts must be a positive number of guesses, got {attempts!r}.")
 

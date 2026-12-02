@@ -78,6 +78,11 @@ class TestBestScores(unittest.TestCase):
             record_best_score("easy", -3, self.scores_file)
         self.assertFalse(self.scores_file.exists())
 
+    def test_unknown_difficulty_is_rejected(self):
+        with self.assertRaises(ValueError):
+            record_best_score("impossible", 3, self.scores_file)
+        self.assertFalse(self.scores_file.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
