@@ -119,6 +119,10 @@ class TestPlay(unittest.TestCase):
         output = self.run_play(42, ["42"], difficulty="medium", attempts=1)
         self.assertIn("You got it in 1 attempt(s).", output)
 
+    def test_unknown_difficulty_raises_error(self):
+        with self.assertRaises(ValueError):
+            play("impossible")
+
 
 class TestAttemptsFlag(unittest.TestCase):
 

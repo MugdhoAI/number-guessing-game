@@ -128,7 +128,13 @@ def play(difficulty: str, scores_file=None, attempts=None) -> None:
 
     Pass attempts to override how many guesses the player gets,
     instead of the default for the difficulty.
+
+    Raises:
+        ValueError: If difficulty isn't a recognized option.
     """
+    if difficulty not in DIFFICULTY_RANGES:
+        raise ValueError(f"Unknown difficulty '{difficulty}'. Choose from: {', '.join(DIFFICULTY_RANGES)}")
+
     if scores_file is None:
         scores_file = SCORES_FILE
     low, high = DIFFICULTY_RANGES[difficulty]
