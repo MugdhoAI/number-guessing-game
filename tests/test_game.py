@@ -46,6 +46,13 @@ class TestGenerateTarget(unittest.TestCase):
         with self.assertRaises(ValueError):
             generate_target("impossible")
 
+    def test_expert_target_within_range(self):
+        for _ in range(50):
+            target = generate_target("expert")
+            self.assertGreaterEqual(target, 1)
+            self.assertLessEqual(target, 1000)
+        self.assertEqual(DIFFICULTY_RANGES["expert"], (1, 1000))
+
 
 class TestCheckGuess(unittest.TestCase):
 
@@ -71,6 +78,7 @@ class TestMaxAttempts(unittest.TestCase):
         self.assertEqual(max_attempts_for("easy"), 10)
         self.assertEqual(max_attempts_for("medium"), 8)
         self.assertEqual(max_attempts_for("hard"), 10)
+        self.assertEqual(max_attempts_for("expert"), 12)
 
     def test_invalid_difficulty_raises_error(self):
         with self.assertRaises(ValueError):

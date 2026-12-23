@@ -23,12 +23,14 @@ DIFFICULTY_RANGES = {
     "easy": (1, 50),
     "medium": (1, 100),
     "hard": (1, 500),
+    "expert": (1, 1000),
 }
 
 MAX_ATTEMPTS_BY_DIFFICULTY = {
     "easy": 10,
     "medium": 8,
     "hard": 10,
+    "expert": 12,
 }
 
 
