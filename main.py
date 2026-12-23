@@ -54,7 +54,10 @@ def load_best_scores(scores_file=SCORES_FILE) -> dict:
 def save_best_scores(scores: dict, scores_file=SCORES_FILE) -> None:
     """Save best scores to the scores file, ignoring write failures."""
     try:
-        Path(scores_file).write_text(json.dumps(scores, indent=2, sort_keys=True), encoding="utf-8")
+        path = Path(scores_file)
+        temporary = path.with_suffix(path.suffix + ".tmp")
+        temporary.write_text(json.dumps(scores, indent=2, sort_keys=True), encoding="utf-8")
+        temporary.replace(path)
     except OSError:
         pass
 

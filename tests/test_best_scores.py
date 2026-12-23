@@ -84,5 +84,21 @@ class TestBestScores(unittest.TestCase):
         self.assertFalse(self.scores_file.exists())
 
 
+class TestSaveBestScoresAtomic(unittest.TestCase):
+    def test_save_leaves_no_temporary_file(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            scores = Path(tmpdir) / "best_scores.json"
+            save_best_scores({"easy": 3}, scores)
+            self.assertEqual(load_best_scores(scores), {"easy": 3})
+            self.assertEqual(list(Path(tmpdir).glob("*.tmp")), [])
+
+    def test_save_overwrites_previous_scores(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            scores = Path(tmpdir) / "best_scores.json"
+            save_best_scores({"easy": 5}, scores)
+            save_best_scores({"easy": 2, "hard": 7}, scores)
+            self.assertEqual(load_best_scores(scores), {"easy": 2, "hard": 7})
+
+
 if __name__ == "__main__":
     unittest.main()
