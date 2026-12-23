@@ -142,6 +142,16 @@ class TestPlayResult(unittest.TestCase):
             self.assertFalse(play("medium", scores_file=self.scores_file, attempts=1))
 
 
+class TestDuplicateGuess(unittest.TestCase):
+    def test_repeat_guess_does_not_use_an_attempt(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            scores = Path(tmpdir) / "best_scores.json"
+            with mock.patch("main.generate_target", return_value=42), mock.patch("builtins.input", side_effect=["10", "10", "42"]), redirect_stdout(io.StringIO()) as out:
+                self.assertTrue(play("medium", scores_file=scores, attempts=2))
+            self.assertIn("You already guessed 10.", out.getvalue())
+            self.assertIn("You got it in 2 attempt(s).", out.getvalue())
+
+
 class TestAttemptsFlag(unittest.TestCase):
 
     def setUp(self):

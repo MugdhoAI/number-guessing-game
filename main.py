@@ -149,8 +149,15 @@ def play(difficulty: str, scores_file=None, attempts=None) -> bool:
         print(f"Best score for {difficulty}: {best} attempt(s). Try to beat it!")
     print()
 
-    for attempt_number in range(1, attempts_allowed + 1):
+    seen_guesses = set()
+    attempt_number = 0
+    while attempt_number < attempts_allowed:
         guess = get_valid_guess(low, high)
+        if guess in seen_guesses:
+            print(f"You already guessed {guess}. That one is free, try another.")
+            continue
+        seen_guesses.add(guess)
+        attempt_number += 1
         result = check_guess(guess, target)
 
         if result.is_correct:
