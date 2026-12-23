@@ -152,5 +152,15 @@ class TestGenerateTargetWithRng(unittest.TestCase):
             self.assertTrue(1 <= generate_target("expert", rng=rng) <= 1000)
 
 
+class TestClosenessScaled(unittest.TestCase):
+    def test_wide_range_widens_the_bands(self):
+        self.assertEqual(closeness(450, 500, range_size=1000), "very close")
+        self.assertEqual(closeness(400, 500, range_size=1000), "close")
+
+    def test_default_bands_are_unchanged(self):
+        self.assertEqual(closeness(45, 50), "very close")
+        self.assertEqual(closeness(34, 50), "far")
+
+
 if __name__ == "__main__":
     unittest.main()

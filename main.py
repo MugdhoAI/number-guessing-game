@@ -165,7 +165,7 @@ def play(difficulty: str, scores_file=None, attempts=None) -> None:
 
         remaining = attempts_allowed - attempt_number
         direction = "higher" if result.hint == "higher" else "lower"
-        print(f"Go {direction}, {closeness(guess, target)}. ", end="")
+        print(f"Go {direction}, {closeness(guess, target, high - low + 1)}. ", end="")
         if remaining > 0:
             print(f"{remaining} attempt(s) left.\n")
         else:

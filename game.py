@@ -73,7 +73,7 @@ def check_guess(guess: int, target: int) -> GuessResult:
     return GuessResult(is_correct=False, hint="lower")
 
 
-def closeness(guess: int, target: int) -> str:
+def closeness(guess: int, target: int, range_size: int = 100) -> str:
     """
     Describe how close a wrong guess is to the target.
 
@@ -81,9 +81,13 @@ def closeness(guess: int, target: int) -> str:
     "close" when it is within 15, and "far" otherwise.
     """
     distance = abs(guess - target)
-    if distance <= 5:
+    very_close = max(5, range_size // 20)
+    close = max(15, range_size * 3 // 20)
+
+    if distance <= very_close:
         return "very close"
-    if distance <= 15:
+
+    if distance <= close:
         return "close"
     return "far"
 
