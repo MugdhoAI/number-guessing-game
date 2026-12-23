@@ -288,6 +288,15 @@ class TestSeededGame(unittest.TestCase):
         self.assertIn(f"The number was {expected}", out.getvalue())
 
 
+class TestVersionFlag(unittest.TestCase):
+    def test_version_flag_prints_version_and_exits(self):
+        with mock.patch("sys.argv", ["main.py", "--version"]), redirect_stdout(io.StringIO()) as out:
+            with self.assertRaises(SystemExit) as ctx:
+                main()
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("1.1.0", out.getvalue())
+
+
 class TestCleanExit(unittest.TestCase):
 
     def run_main_with_input_error(self, error):

@@ -26,6 +26,8 @@ from game import generate_target, check_guess, closeness, max_attempts_for, DIFF
 
 SCORES_FILE = Path(__file__).with_name("best_scores.json")
 
+__version__ = "1.1.0"
+
 
 def load_best_scores(scores_file=SCORES_FILE) -> dict:
     """
@@ -264,6 +266,11 @@ def main() -> None:
         "--reverse", action="store_true",
         help="Reverse mode: you pick a number and the computer guesses it."
     )
+    parser.add_argument(
+        "--version", action="version", version=__version__,
+        help="Print the version and exit."
+    )
+
     args = parser.parse_args()
 
     if args.attempts is not None and args.attempts <= 0:
