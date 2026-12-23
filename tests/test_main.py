@@ -97,6 +97,7 @@ class TestPlay(unittest.TestCase):
         self.assertIn("Go lower, far.", output)
         self.assertIn("Correct! The number was 42. You got it in 3 attempt(s).", output)
         self.assertIn("New best score for medium: 3 attempt(s).", output)
+        self.assertIn("Rating: great.", output)
         self.assertEqual(load_best_scores(self.scores_file), {"medium": 3})
 
     def test_losing_game_reveals_the_target(self):

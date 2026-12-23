@@ -21,7 +21,7 @@ import random
 import sys
 from pathlib import Path
 
-from game import generate_target, check_guess, closeness, max_attempts_for, DIFFICULTY_RANGES, narrow_range, next_computer_guess
+from game import generate_target, check_guess, closeness, max_attempts_for, DIFFICULTY_RANGES, narrow_range, next_computer_guess, rating_for_attempts
 
 
 SCORES_FILE = Path(__file__).with_name("best_scores.json")
@@ -155,6 +155,7 @@ def play(difficulty: str, scores_file=None, attempts=None) -> None:
 
         if result.is_correct:
             print(f"\nCorrect! The number was {target}. You got it in {attempt_number} attempt(s).")
+            print(f"Rating: {rating_for_attempts(attempt_number, attempts_allowed)}.")
             best, is_new_best = record_best_score(difficulty, attempt_number, scores_file)
             if is_new_best:
                 print(f"New best score for {difficulty}: {best} attempt(s).")
