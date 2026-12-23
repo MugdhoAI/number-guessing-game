@@ -5,6 +5,7 @@ Run with:
     python -m unittest discover tests
 """
 
+import random
 import unittest
 
 from game import generate_target, check_guess, closeness, max_attempts_for, DIFFICULTY_RANGES, narrow_range, next_computer_guess, rating_for_attempts
@@ -137,6 +138,18 @@ class TestRatingForAttempts(unittest.TestCase):
         self.assertEqual(rating_for_attempts(8, 8), "close call")
         with self.assertRaises(ValueError):
             rating_for_attempts(9, 8)
+
+
+class TestGenerateTargetWithRng(unittest.TestCase):
+    def test_same_seed_rng_picks_same_target(self):
+        first = generate_target("medium", rng=random.Random(7))
+        second = generate_target("medium", rng=random.Random(7))
+        self.assertEqual(first, second)
+
+    def test_rng_target_stays_in_range(self):
+        rng = random.Random(1)
+        for _ in range(50):
+            self.assertTrue(1 <= generate_target("expert", rng=rng) <= 1000)
 
 
 if __name__ == "__main__":

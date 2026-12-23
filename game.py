@@ -34,7 +34,7 @@ MAX_ATTEMPTS_BY_DIFFICULTY = {
 }
 
 
-def generate_target(difficulty: str) -> int:
+def generate_target(difficulty: str, rng=None) -> int:
     """
     Pick a random target number for the given difficulty.
 
@@ -51,7 +51,7 @@ def generate_target(difficulty: str) -> int:
         raise ValueError(f"Unknown difficulty '{difficulty}'. Choose from: {', '.join(DIFFICULTY_RANGES)}")
 
     low, high = DIFFICULTY_RANGES[difficulty]
-    return random.randint(low, high)
+    return (rng or random).randint(low, high)
 
 
 def check_guess(guess: int, target: int) -> GuessResult:
