@@ -7,7 +7,7 @@ Run with:
 
 import unittest
 
-from game import generate_target, check_guess, closeness, max_attempts_for, DIFFICULTY_RANGES, narrow_range, next_computer_guess
+from game import generate_target, check_guess, closeness, max_attempts_for, DIFFICULTY_RANGES, narrow_range, next_computer_guess, rating_for_attempts
 
 
 class TestCloseness(unittest.TestCase):
@@ -123,6 +123,20 @@ class TestNarrowRange(unittest.TestCase):
     def test_hint_that_empties_the_range_raises_error(self):
         with self.assertRaises(ValueError):
             narrow_range(50, 50, 50, "higher")
+
+
+class TestRatingForAttempts(unittest.TestCase):
+    def test_first_guess_is_perfect(self):
+        self.assertEqual(rating_for_attempts(1, 8), "perfect")
+
+    def test_half_the_budget_is_great(self):
+        self.assertEqual(rating_for_attempts(4, 8), "great")
+        self.assertEqual(rating_for_attempts(7, 8), "good")
+
+    def test_last_attempt_is_a_close_call(self):
+        self.assertEqual(rating_for_attempts(8, 8), "close call")
+        with self.assertRaises(ValueError):
+            rating_for_attempts(9, 8)
 
 
 if __name__ == "__main__":

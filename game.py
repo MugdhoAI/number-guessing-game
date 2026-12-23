@@ -88,6 +88,19 @@ def closeness(guess: int, target: int) -> str:
     return "far"
 
 
+def rating_for_attempts(attempts: int, attempts_allowed: int) -> str:
+    """Rate a win by how much of the attempt budget it used."""
+    if attempts < 1 or attempts_allowed < 1 or attempts > attempts_allowed:
+        raise ValueError("Attempts must be within the allowed budget.")
+    if attempts == 1:
+        return "perfect"
+    if attempts * 2 <= attempts_allowed:
+        return "great"
+    if attempts < attempts_allowed:
+        return "good"
+    return "close call"
+
+
 def max_attempts_for(difficulty: str) -> int:
     """Return the number of guesses allowed for a given difficulty."""
     if difficulty not in MAX_ATTEMPTS_BY_DIFFICULTY:
