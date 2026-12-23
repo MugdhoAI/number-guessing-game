@@ -122,7 +122,7 @@ def get_valid_guess(low: int, high: int) -> int:
         return value
 
 
-def play(difficulty: str, scores_file=None, attempts=None) -> None:
+def play(difficulty: str, scores_file=None, attempts=None) -> bool:
     """
     Run one full game at the given difficulty.
 
@@ -161,7 +161,7 @@ def play(difficulty: str, scores_file=None, attempts=None) -> None:
                 print(f"New best score for {difficulty}: {best} attempt(s).")
             else:
                 print(f"Best score for {difficulty}: {best} attempt(s).")
-            return
+            return True
 
         remaining = attempts_allowed - attempt_number
         direction = "higher" if result.hint == "higher" else "lower"
@@ -172,6 +172,7 @@ def play(difficulty: str, scores_file=None, attempts=None) -> None:
             print()
 
     print(f"\nOut of attempts. The number was {target}. Better luck next time!")
+    return False
 
 
 def get_hint_answer(guess: int) -> str:

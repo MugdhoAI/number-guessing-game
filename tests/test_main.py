@@ -125,6 +125,23 @@ class TestPlay(unittest.TestCase):
             play("impossible")
 
 
+class TestPlayResult(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.scores_file = Path(self.tmpdir.name) / "best_scores.json"
+
+    def tearDown(self):
+        self.tmpdir.cleanup()
+
+    def test_winning_game_returns_true(self):
+        with mock.patch("main.generate_target", return_value=42), mock.patch("builtins.input", side_effect=["42"]), redirect_stdout(io.StringIO()):
+            self.assertTrue(play("medium", scores_file=self.scores_file))
+
+    def test_losing_game_returns_false(self):
+        with mock.patch("main.generate_target", return_value=42), mock.patch("builtins.input", side_effect=["1"]), redirect_stdout(io.StringIO()):
+            self.assertFalse(play("medium", scores_file=self.scores_file, attempts=1))
+
+
 class TestAttemptsFlag(unittest.TestCase):
 
     def setUp(self):
